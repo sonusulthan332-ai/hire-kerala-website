@@ -51,9 +51,10 @@ const PEOPLE=[
  {n:'Midhun K',tr:'Loader',o:{sk:S4,gl:1,sh:['#2f4d86','#172a4f'],bg:['#fdfdfd','#d9dde6']}},
  {n:'Suresh B',tr:'Plumber',o:{sk:S3,mou:1,helm:1,sh:['#39404f','#1b2029'],bg:['#cfe3f2','#6c9dc4']}},
  {n:'Shaji M',tr:'Carpenter',o:{sk:S2,helm:2,beard:.55,vest:1,sh:['#444','#222'],bg:['#f9d9b8','#c77440']}}];
+PEOPLE[20]={n:'Reena J',tr:'Babysitter',o:{sk:S1,f:1,sh:['#5aa9a0','#2c6f69'],bg:['#fdf0dc','#f3b06d']}};PEOPLE[21]={n:'Saji V',tr:'Elder carer',o:{sk:S3,mou:1,sh:['#f4f1ec','#b9c6cf'],bg:['#dcebe6','#7fb0a4']}};
 
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const face=k=>`<div class="f">${person(PEOPLE[k%9].o)}</div>`;
+const face=k=>`<div class="f">${person(PEOPLE[k].o)}</div>`;
 document.querySelector('.lo').innerHTML=logo('#1b0f0d');$('fl').innerHTML=logo('#1b0f0d');
 all('.tk li,.yes li').forEach(li=>{const s=document.createElement('span');s.textContent=li.textContent;if(li.dataset.ml){s.dataset.ml=li.dataset.ml;delete li.dataset.ml}li.innerHTML=TICK;li.append(s)});
 $('row').innerHTML=[0,1,2,3,4,5,6,7,8].map(face).join('');
@@ -66,11 +67,11 @@ const Q=[['അഡ്വ. അനൂപ് ജേക്കബ്','എം.എൽ.�
 $('qs').innerHTML=Q.map(([n,r,q])=>`<figure><blockquote>${q}</blockquote><figcaption>${n}<small>${r}</small></figcaption></figure>`).join('');
 const step=d=>$('qs').scrollBy({left:d*(document.querySelector('.qs figure').offsetWidth+16),behavior:'smooth'});$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);$('qs').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}};
 // ---- picker ----
-const T=[[0,'Electrician','ഇലക്ട്രീഷ്യൻ'],[7,'Plumber','പ്ലംബർ'],[4,'Mason','മേസ്തിരി'],[1,'Painter','പെയിന്റർ'],[8,'Carpenter','ആശാരി'],[2,'Driver','ഡ്രൈവർ'],[5,'Cook','കുക്ക്'],[6,'Loader','ലോഡിംഗ്'],[3,'Helper','സഹായി']];
+const T=[[0,'Electrician','ഇലക്ട്രീഷ്യൻ'],[7,'Plumber','പ്ലംബർ'],[4,'Mason','മേസ്തിരി'],[1,'Painter','പെയിന്റർ'],[8,'Carpenter','ആശാരി'],[2,'Driver','ഡ്രൈവർ'],[5,'Cook','കുക്ക്'],[6,'Loader','ലോഡിംഗ്'],[3,'Helper','സഹായി'],[20,'Babysitter','ബേബി സിറ്റർ'],[21,'Elder carer','വയോജന സഹായി']];
 const D=[['Thiruvananthapuram','തിരുവനന്തപുരം'],['Kollam','കൊല്ലം'],['Pathanamthitta','പത്തനംതിട്ട'],['Alappuzha','ആലപ്പുഴ'],['Kottayam','കോട്ടയം'],['Idukki','ഇടുക്കി'],['Ernakulam','എറണാകുളം'],['Thrissur','തൃശ്ശൂർ'],['Palakkad','പാലക്കാട്'],['Malappuram','മലപ്പുറം'],['Kozhikode','കോഴിക്കോട്'],['Wayanad','വയനാട്'],['Kannur','കണ്ണൂർ'],['Kasaragod','കാസർഗോഡ്']];
 const s={job:false,t:0,n:4,d:6,ml:false};let sv=null;try{sv=localStorage.getItem('hk-lang')}catch(e){}s.ml=sv==='ml';
 const h=self.claude?.hot;if(h?.data&&typeof h.data==='object')Object.assign(s,h.data);
-$('tr').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}">${face(t[0])}<span></span></button>`).join('');$('dm').innerHTML=window.HKArea.PIN;
+$('tr').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}">${face(t[0])}<span></span></button>`).join('')+'<a href="#contact"><i>+</i><span data-ml="വേറെ ആൾ">Someone else</span></a>';$('dm').innerHTML=window.HKArea.PIN;
 const L=all('[data-ml]').map(e=>[e,e.textContent,e.dataset.ml]);
 function draw(){const m=s.ml,j=s.job,k=m?2:1,t=T[s.t],one=s.n===1;document.documentElement.lang=m?'ml':'en';
  L.forEach(([e,a,b])=>e.textContent=m?b:a);$('lang').textContent=m?'English':'മലയാളം';$('lang').lang=m?'en':'ml';

@@ -52,3 +52,9 @@ body.app>#home,body.app>.nav{display:none}body:not(.app)>#app{display:none}
 @media(max-width:700px){.mp{width:100%;height:100dvh;border-radius:0}}
 .two .pl ul{top:auto;bottom:calc(100% + 6px);left:auto;width:min(330px,82vw);max-height:300px}.two .pl input{font:inherit;font-size:16px}
 .mc .leaflet-popup-content{font:16px/1.45 Inter,'Anek Malayalam',system-ui,sans-serif;margin:14px 16px}.mc.leaflet-container{font:inherit;z-index:0}span.mk{display:block}
+
+#app .lc{display:flex;align-items:center;gap:6px;color:#11602f;font-size:15px;font-weight:500;line-height:1.35;margin-top:4px}#app .lc svg{width:17px;flex:none}
+#app .tpl{margin-bottom:22px}#app .tpl .s{font-weight:500;font-size:15.5px;min-height:44px;padding-inline:14px}
+#app .py{flex:1 1 100%;border:0}#app .py summary{display:inline-flex;width:auto;background:var(--peach);color:var(--ink);border-radius:12px;padding:8px 18px;min-height:46px;border:0}#app .py summary:hover{background:#ffd3b6}#app .py h3{font-size:17px;margin:14px 0 4px;letter-spacing:-.01em}#app .py form{margin-top:10px}#app .kv{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}#app .kv span{color:var(--soft);font-size:15px;min-width:118px}#app .kv strong{overflow-wrap:anywhere}
+#app .qr:not(:empty){margin-top:14px;max-width:240px}#app .qr svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:16px}#app .qr small{display:block;color:var(--soft);margin-top:8px;font-size:15px}
+#app small.al{margin-top:4px;color:#b30f19}

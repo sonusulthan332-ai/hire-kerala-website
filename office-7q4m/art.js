@@ -52,9 +52,10 @@ const PEOPLE=[
  {n:'Midhun K',tr:'Loader',o:{sk:S4,gl:1,sh:['#2f4d86','#172a4f'],bg:['#fdfdfd','#d9dde6']}},
  {n:'Suresh B',tr:'Plumber',o:{sk:S3,mou:1,helm:1,sh:['#39404f','#1b2029'],bg:['#cfe3f2','#6c9dc4']}},
  {n:'Shaji M',tr:'Carpenter',o:{sk:S2,helm:2,beard:.55,vest:1,sh:['#444','#222'],bg:['#f9d9b8','#c77440']}}];
+PEOPLE[20]={n:'Reena J',tr:'Babysitter',o:{sk:S1,f:1,sh:['#5aa9a0','#2c6f69'],bg:['#fdf0dc','#f3b06d']}};PEOPLE[21]={n:'Saji V',tr:'Elder carer',o:{sk:S3,mou:1,sh:['#f4f1ec','#b9c6cf'],bg:['#dcebe6','#7fb0a4']}};
 
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const T=[[0,'Electrician','ഇലക്ട്രീഷ്യൻ'],[7,'Plumber','പ്ലംബർ'],[4,'Mason','മേസ്തിരി'],[1,'Painter','പെയിന്റർ'],[8,'Carpenter','ആശാരി'],[2,'Driver','ഡ്രൈവർ'],[5,'Cook','കുക്ക്'],[6,'Loader','ലോഡിംഗ്'],[3,'Helper','സഹായി']];
+const T=[[0,'Electrician','ഇലക്ട്രീഷ്യൻ'],[7,'Plumber','പ്ലംബർ'],[4,'Mason','മേസ്തിരി'],[1,'Painter','പെയിന്റർ'],[8,'Carpenter','ആശാരി'],[2,'Driver','ഡ്രൈവർ'],[5,'Cook','കുക്ക്'],[6,'Loader','ലോഡിംഗ്'],[3,'Helper','സഹായി'],[20,'Babysitter','ബേബി സിറ്റർ'],[21,'Elder carer','വയോജന സഹായി']];
 const D=[['Thiruvananthapuram','തിരുവനന്തപുരം'],['Kollam','കൊല്ലം'],['Pathanamthitta','പത്തനംതിട്ട'],['Alappuzha','ആലപ്പുഴ'],['Kottayam','കോട്ടയം'],['Idukki','ഇടുക്കി'],['Ernakulam','എറണാകുളം'],['Thrissur','തൃശ്ശൂർ'],['Palakkad','പാലക്കാട്'],['Malappuram','മലപ്പുറം'],['Kozhikode','കോഴിക്കോട്'],['Wayanad','വയനാട്'],['Kannur','കണ്ണൂർ'],['Kasaragod','കാസർഗോഡ്']];
 let ml=false;try{ml=localStorage.getItem('hk-lang')==='ml'}catch(e){}const lang=()=>document.documentElement.lang=ml?'ml':'en';lang();
 window.HKHome={person,PEOPLE,logo,T,D,TICK,ml:()=>ml,setMl:v=>{ml=v;lang();try{localStorage.setItem('hk-lang',v?'ml':'en')}catch(e){}},pick:()=>null,user(){}};
