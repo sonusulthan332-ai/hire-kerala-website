@@ -1,8 +1,8 @@
 // Preview data: the same rules as supabase/schema.sql, kept in this browser only. Used until config.js has a database address.
 {
-const KEY='hk-preview-2',today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),plus=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const KEY='hk-preview-3',WHO=KEY+(globalThis.HK_DESK?'-desk':'-who'),today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),plus=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const P=o=>({role:'worker',org:'',district:6,place:'',trades:[],years:0,wage:0,about:'',free:true,upi:'',police:'none',police_file:'',police_note:'',aadhaar:false,blocked:false,...o});
-const empty=()=>({seq:100,people:[],jobs:[],offers:[],days:[],pays:[],notes:[],enquiries:[],classes:[],joins:[]});
+const empty=()=>({seq:100,people:[],jobs:[],offers:[],days:[],pays:[],notes:[],enquiries:[],classes:[],joins:[],log:[]});
 function seed(){const t=today(),d=empty(),W=(id,name,phone,trades,years,wage,x)=>d.people.push(P({id,name,phone,trades,years,wage,police:'ok',aadhaar:true,upi:'sample@upi',...x}));
  d.people.push(P({id:'e1',role:'employer',name:'Nisha Thomas',org:'Periyar Builders',phone:'9000000001',place:'Kakkanad'}),P({id:'s1',role:'staff',name:'Hire Kerala office',phone:'9000000003'}));
  W('w0','Anand K','9000000002',[0],9,1100,{place:'Kakkanad',about:'House wiring, inverters and lights.'});W('w2','Rafeeq A','9000000004',[0,5],6,1050,{place:'Aluva',about:'Wiring work. I also drive a pickup.'});
@@ -29,15 +29,17 @@ const star=w=>{const s=db.offers.filter(o=>o.worker===w&&o.stars);return s.lengt
 function pub(p,near,office){const o={id:p.id,role:p.role,name:p.name,org:p.org,district:p.district,place:p.place,trades:p.trades,years:p.years,wage:p.wage,about:p.about,free:p.free,police:p.police,aadhaar:p.aadhaar,stars:star(p.id),jobs:db.offers.filter(x=>x.worker===p.id&&x.status==='yes').length};
  if(near||office){o.phone=p.phone;o.upi=p.upi}if(office){o.police_file=p.police_file;o.police_note=p.police_note;o.blocked=p.blocked}return o}
 const jobOut=j=>({...j,by:label(by('people',j.owner)),have:db.offers.filter(o=>o.job===j.id&&o.status==='yes').length});
-const checked=p=>p.police==='ok'&&p.aadhaar&&!p.blocked;
+const checked=p=>p.police==='ok'&&p.aadhaar&&!p.blocked,todo=p=>p.role==='worker'&&(p.police==='sent'||p.police==='ok'&&!p.aadhaar);
 function api(uid){
  const me=want=>{const p=by('people',uid)||fail('login');if(p.blocked)fail('blocked');if(want&&p.role!==want)fail('not_allowed');return p};
  const mine=i=>{me('employer');return db.jobs.find(j=>j.id===i&&j.owner===uid)||fail('not_found')},off=(j,w)=>db.offers.find(o=>o.job===j&&o.worker===w);
+ const logit=(act,t)=>db.log.push({id:id(),who:uid,act,target:t,created_at:now()}),of=p=>p.name+', '+p.phone;
  return{
  my_data(){const m=me(),st=m.role==='staff',w=m.role==='worker',t=today(),js=db.jobs.filter(j=>st||j.owner===uid||w&&(j.status==='open'&&end(j)>=t||off(j.id,uid))),has=new Set(js.map(j=>j.id)),vis=x=>has.has(x.job)&&(!w||x.worker===uid);
   const ppl=st?db.people.map(p=>pub(p,true,true)):m.role==='employer'?db.people.filter(p=>db.offers.some(o=>has.has(o.job)&&o.worker===p.id)).map(p=>pub(p,db.offers.some(o=>has.has(o.job)&&o.worker===p.id&&o.status==='yes'),false)):db.people.filter(p=>db.offers.some(o=>o.worker===uid&&o.status==='yes'&&by('jobs',o.job).owner===p.id)).map(p=>{const o=pub(p,true,false);delete o.upi;return o});
   return{me:pub(m,true,true),today:t,jobs:js.map(jobOut).sort((a,b)=>b.id-a.id),offers:db.offers.filter(vis),days:db.days.filter(vis),pays:db.pays.filter(vis).sort((a,b)=>b.id-a.id),people:ppl,notes:db.notes.filter(n=>n.who===uid).sort((a,b)=>b.id-a.id).slice(0,40).map(({who,...n})=>n),
-   classes:db.classes.filter(c=>c.day>=t).sort((a,b)=>a.day<b.day?-1:1).map(c=>({...c,taken:db.joins.filter(i=>i.class===c.id).length,joined:db.joins.some(i=>i.class===c.id&&i.worker===uid)})),enquiries:st?[...db.enquiries].sort((a,b)=>b.id-a.id):[]}},
+   classes:db.classes.filter(c=>c.day>=t).sort((a,b)=>a.day<b.day?-1:1).map(c=>({...c,taken:db.joins.filter(i=>i.class===c.id).length,joined:db.joins.some(i=>i.class===c.id&&i.worker===uid)})),enquiries:st?[...db.enquiries].sort((a,b)=>b.id-a.id):[],counts:st?{todo:db.people.filter(todo).length,ready:db.people.filter(p=>p.role==='worker'&&checked(p)).length,open:db.jobs.filter(j=>j.status==='open').length,calls:db.enquiries.filter(e=>!e.done).length}:null,log:st?[...db.log].reverse().slice(0,60).map(l=>({id:l.id,act:l.act,target:l.target,name:by('people',l.who).name,created_at:l.created_at})):[]}},
+ search_people(a){me('staff');const q=a.q.trim().toLowerCase();if(q.length<2)fail('check_form');return db.people.filter(p=>p.role!=='staff'&&[p.name,p.org,p.phone,p.place].some(x=>x.toLowerCase().includes(q))).sort((a,b)=>a.name<b.name?-1:1).slice(0,50).map(p=>pub(p,true,true))},
  save_profile(a){const m=me();len(a.name,2,80);int(a.district,0,13);int(a.years,0,60);int(a.wage,0,10000);a.trades.forEach(t=>int(t,0,8));Object.assign(m,{name:a.name.trim(),org:a.org.trim().slice(0,80),district:a.district,place:a.place.trim().slice(0,80),trades:a.trades,years:a.years,wage:a.wage,about:a.about.trim().slice(0,300),free:a.free,upi:a.upi.trim().slice(0,80)})},
  send_certificate(a){const m=me('worker');if(!a.file.startsWith(uid+'/'))fail('check_form');if(m.police==='ok')fail('already_done');Object.assign(m,{police:'sent',police_file:a.file,police_note:''});db.people.filter(p=>p.role==='staff').forEach(p=>note(p.id,'cert_sent',null,m.name))},
  post_job(a){me('employer');int(a.trade,0,8);int(a.need,1,200);int(a.district,0,13);len(a.place,2,120);int(a.days,1,180);int(a.wage,300,10000);if(!/^\d{4}-\d\d-\d\d$/.test(a.starts)||!/^[0-2]\d:[0-5]\d$/.test(a.at))fail('check_form');if(a.starts<today())fail('past_date');const i=id();db.jobs.push({id:i,owner:uid,trade:a.trade,need:a.need,district:a.district,place:a.place.trim(),starts:a.starts,days:a.days,at:a.at,wage:a.wage,note:a.note.trim().slice(0,500),status:'open'});return i},
@@ -55,19 +57,19 @@ function api(uid){
  read_notes(){me();db.notes.forEach(n=>{if(n.who===uid)n.seen=true})},
  join_class(a){me('worker');const c=by('classes',a.class);if(!c||c.day<today())fail('not_found');if(db.joins.some(i=>i.class===c.id&&i.worker===uid))fail('already_done');if(db.joins.filter(i=>i.class===c.id).length>=c.seats)fail('job_full');db.joins.push({class:c.id,worker:uid})},
  send_enquiry(a){len(a.name,2,80);if(!/^[6-9]\d{9}$/.test(a.phone))fail('check_form');len(a.msg,3,1000);if(db.enquiries.filter(e=>e.phone===a.phone&&Date.now()-Date.parse(e.created_at)<864e5).length>=3)fail('too_many');db.enquiries.push({id:id(),name:a.name.trim(),phone:a.phone,msg:a.msg.trim(),done:false,created_at:now()})},
- decide_certificate(a){me('staff');const p=by('people',a.worker);if(p?.role!=='worker'||!['sent','ok'].includes(p.police))fail('not_found');p.police=a.ok?'ok':'no';p.police_note=a.ok?'':a.note.trim().slice(0,200);note(p.id,a.ok?'cert_ok':'cert_no')},
- set_aadhaar(a){me('staff');const p=by('people',a.worker);if(p?.role!=='worker')fail('not_found');p.aadhaar=a.ok;if(a.ok)note(p.id,'aadhaar_ok')},
- block_person(a){me('staff');const p=by('people',a.person);if(!p||p.role==='staff')fail('not_found');p.blocked=a.stop},
- finish_enquiry(a){me('staff');const e=by('enquiries',a.enquiry);if(e)e.done=true},
- add_class(a){me('staff');len(a.title,3,120);int(a.seats,1,1000);if(!(a.day>=today()))fail('past_date');db.classes.push({id:id(),title:a.title.trim(),place:a.place.trim(),day:a.day,seats:a.seats})}}}
+ decide_certificate(a){me('staff');const p=by('people',a.worker);if(p?.role!=='worker'||!['sent','ok'].includes(p.police))fail('not_found');p.police=a.ok?'ok':'no';p.police_note=a.ok?'':a.note.trim().slice(0,200);logit(a.ok?'cert_ok':'cert_no',of(p));note(p.id,a.ok?'cert_ok':'cert_no')},
+ set_aadhaar(a){me('staff');const p=by('people',a.worker);if(p?.role!=='worker')fail('not_found');p.aadhaar=a.ok;logit(a.ok?'aadhaar_ok':'aadhaar_no',of(p));if(a.ok)note(p.id,'aadhaar_ok')},
+ block_person(a){me('staff');const p=by('people',a.person);if(!p||p.role==='staff')fail('not_found');p.blocked=a.stop;logit(a.stop?'stopped':'allowed',of(p))},
+ finish_enquiry(a){me('staff');const e=by('enquiries',a.enquiry);if(e){e.done=true;logit('called',e.name+', '+e.phone)}},
+ add_class(a){me('staff');len(a.title,3,120);int(a.seats,1,1000);if(!(a.day>=today()))fail('past_date');db.classes.push({id:id(),title:a.title.trim(),place:a.place.trim(),day:a.day,seats:a.seats});logit('class',a.title.trim())}}}
 const load=()=>{try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!db?.people)db=seed()};
 let uid=null;
 globalThis.HKDemo={demo:true,
- start(){load();try{uid=localStorage.getItem(KEY+'-who')}catch(e){}if(!by('people',uid))uid=null;return!!uid},
- as(u){uid=u;try{u?localStorage.setItem(KEY+'-who',u):localStorage.removeItem(KEY+'-who')}catch(e){}},
+ start(){load();try{uid=localStorage.getItem(WHO)}catch(e){}if(!by('people',uid))uid=null;return!!uid},
+ as(u){uid=u;try{u?localStorage.setItem(WHO,u):localStorage.removeItem(WHO)}catch(e){}},
  async call(fn,a={}){const keep=JSON.stringify(db);try{const r=api(uid)[fn](a);save();return r===undefined?null:JSON.parse(JSON.stringify(r))}catch(e){db=JSON.parse(keep);throw e}},
  async signup(a){if(!/^[6-9]\d{9}$/.test(a.phone)||a.name.trim().length<2)fail('check_form');if(db.people.some(p=>p.phone===a.phone))fail('phone_used');const i='u'+id();db.people.push(P({id:i,role:a.role,name:a.name.trim(),phone:a.phone}));save();this.as(i)},
- async login(a){const p=db.people.find(p=>p.phone===a.phone)||fail('wrong_login');this.as(p.id)},
- async logout(){this.as(null)},async upload(f){return uid+'/'+f.name.replace(/[^\w.-]/g,'_')},async fileUrl(){return null},async reset(){},
+ async login(a){const p=db.people.find(p=>p.phone===a.phone&&(p.role==='staff')===!!globalThis.HK_DESK)||fail('wrong_login');this.as(p.id)},
+ async logout(){this.as(null)},async upload(f){return uid+'/'+f.name.replace(/[^\w.-]/g,'_')},async fileUrl(){return null},async reset(){},async mfa(){return null},async code(){},
  clear(){db=seed();save();this.as(null)},_test(d){db=d||empty();return{api,P,db}}};
 }
