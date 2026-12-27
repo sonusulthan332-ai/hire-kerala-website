@@ -1,7 +1,7 @@
 // Talks to Supabase. Same methods as demo.js, so the pages don't know the difference.
 {
 const {url,key}=window.HK_CONFIG||{},DESK=!!window.HK_DESK,K=DESK?'hk-desk':'hk-login',box=DESK?sessionStorage:localStorage;let s=null; // the office login is forgotten when its tab closes
-const put=v=>{s=v&&{at:v.access_token,rt:v.refresh_token,ex:Date.now()+(v.expires_in-60)*1000,id:v.user?.id||s?.id};try{s?box.setItem(K,JSON.stringify(s)):box.removeItem(K)}catch(e){}};
+const put=v=>{s=v&&{at:v.access_token,rt:v.refresh_token,ex:Date.now()+(v.expires_in-60)*1000,id:v.user?.id||s?.id,g:v.user?!!v.user.app_metadata?.providers?.includes('google'):s?.g,n:v.user?.user_metadata?.full_name||s?.n||''};try{s?box.setItem(K,JSON.stringify(s)):box.removeItem(K)}catch(e){}};
 const err=(c,m)=>{const e=new Error(m||'try_again');e.status=c;return e};
 async function http(path,o={},auth=true){let r;const h={apikey:key,...o.headers};if(!(o.body instanceof Blob))h['Content-Type']='application/json';if(auth){await fresh();if(s)h.Authorization='Bearer '+s.at}
  const go=()=>fetch(url+path,{...o,headers:h,signal:AbortSignal.timeout(o.body instanceof Blob?90000:20000)}),safe=/my_data|find_workers|search_people/.test(path);
@@ -14,7 +14,16 @@ window.HKLive={demo:false,
  start(){try{s=JSON.parse(box.getItem(K))}catch(e){}return!!s},
  call:(fn,a={})=>http('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify(a)}),
  async signup(a){await http('/functions/v1/account',{method:'POST',body:JSON.stringify({action:'signup',...a})},false);await this.login(a)},
- async login(a){try{put(await http('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:a.phone+'@phone.hirekerala.in',password:a.password})},false))}catch(e){throw e.status===400?err(400,'wrong_login'):e}},
+ async login(a){try{put(await http('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:a.email||a.phone+'@phone.hirekerala.in',password:a.password})},false))}catch(e){throw e.status===400?err(400,DESK?'wrong_email':'wrong_login'):e}},
+ // Google sign-in. The secret half of the check never leaves this tab, so a stolen link is useless.
+ async google(){const u8=crypto.getRandomValues(new Uint8Array(48)),b=x=>btoa(String.fromCharCode(...x)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),v=b(u8),c=b(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));sessionStorage.setItem('hk-g',v);
+  location.href=url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)+'&code_challenge='+c+'&code_challenge_method=s256'},
+ async back(){const q=new URLSearchParams(location.search),c=q.get('code'),v=sessionStorage.getItem('hk-g');if(!c&&!q.get('error'))return false;history.replaceState(null,'',location.pathname+'#login');sessionStorage.removeItem('hk-g');if(!c||!v)throw err(0,'google_no');
+  try{put(await http('/auth/v1/token?grant_type=pkce',{method:'POST',body:JSON.stringify({auth_code:c,code_verifier:v})},false))}catch(e){throw err(e.status,'google_no')}return true},
+ name:()=>s?.n||'',viaGoogle:()=>!!s?.g,
+ finish:a=>http('/functions/v1/account',{method:'POST',body:JSON.stringify({action:'finish',...a})}),
+ async remove(){await http('/functions/v1/account',{method:'POST',body:JSON.stringify({action:'delete'})});put(null)},
+ async password(a){await this.login({phone:a.phone,password:a.old});await http('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:a.password})});try{await http('/auth/v1/logout?scope=others',{method:'POST'})}catch(e){}},
  async logout(){try{await http('/auth/v1/logout',{method:'POST'})}catch(e){}put(null)},
  async upload(f){const p=s.id+'/'+Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_').slice(-60);await http('/storage/v1/object/certificates/'+p,{method:'POST',headers:{'Content-Type':f.type},body:f});return p},
  async fileUrl(p){const r=await http('/storage/v1/object/sign/certificates/'+p.split('/').map(encodeURIComponent).join('/'),{method:'POST',body:'{"expiresIn":300}'});return url+'/storage/v1'+r.signedURL},

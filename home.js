@@ -54,7 +54,7 @@ const PEOPLE=[
 
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const face=k=>`<div class="f">${person(PEOPLE[k%9].o)}</div>`;
-document.querySelector('.lo').innerHTML=logo('#fff');$('fl').innerHTML=logo('#fff');
+document.querySelector('.lo').innerHTML=logo('#1b0f0d');$('fl').innerHTML=logo('#1b0f0d');
 all('.tk li,.yes li').forEach(li=>{const s=document.createElement('span');s.textContent=li.textContent;if(li.dataset.ml){s.dataset.ml=li.dataset.ml;delete li.dataset.ml}li.innerHTML=TICK;li.append(s)});
 $('row').innerHTML=[0,1,2,3,4,5,6,7,8].map(face).join('');
 const F1=(a,b)=>`<p>${a}<i>${b}</i></p>`,PR=(k,d,on)=>`<div class="pp${on?' s':''}">${face(k)}<div>${PEOPLE[k].n}<small>${d}</small></div><em>${on?'Chosen':'Choose'}</em></div>`;
@@ -89,7 +89,7 @@ let pk=null;$('go').addEventListener('click',()=>{pk={t:s.t,n:s.n,d:s.d}});
 window.HKHome={person,PEOPLE,logo,T,D,TICK,ml:()=>s.ml,setMl:v=>{set({ml:v});try{localStorage.setItem('hk-lang',v?'ml':'en')}catch(e){}},pick:v=>{if(v===null)pk=null;return pk},user:p=>{const a=document.querySelector('#menu a[href="#login"]');if(p&&a){a.href='#'+p;const l=L.find(x=>x[0]===a);l[1]='My page';l[2]='എന്റെ പേജ്';draw()}}};
 draw();
 // ---- the video's colour field, bent to run from night to page ----
-const ST=[[0,'070303'],[.18,'120405'],[.3,'4a070d'],[.42,'c40e1c'],[.53,'ff2f24'],[.64,'ff7a35'],[.76,'ffbe92'],[.88,'ffe9da'],[1,'fff8f3']].map(([p,c])=>[p,[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))]);
+const ST=[[0,'fff8f3'],[.3,'fff2e8'],[.48,'ffdcc2'],[.62,'ffb98c'],[.73,'ff9a66'],[.82,'ffb98f'],[.91,'ffe6d5'],[1,'fff8f3']].map(([p,c])=>[p,[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))]);
 const LUT=new Float32Array(513*3);for(let i=0;i<=512;i++){const x=i/512;let j=0;while(j<ST.length-2&&x>ST[j+1][0])j++;const[a,b]=[ST[j],ST[j+1]],u=(x-a[0])/(b[0]-a[0]);for(let c=0;c<3;c++)LUT[i*3+c]=a[1][c]+(b[1][c]-a[1][c])*u}
 const W=128,H=160,F=[[$('c1'),.56,1],[$('c2'),.46,-1],[$('c3'),.5,2]].map(([c,e,d])=>{c.width=W;c.height=H;const x=c.getContext('2d');return{c,e,d,x,im:x.createImageData(W,H),on:true}});
 const N=new Float32Array(W*H).map(()=>Math.random()),A=new Float32Array(W);
