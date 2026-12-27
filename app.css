@@ -61,3 +61,5 @@ body.app>#home,body.app>.nav{display:none}body:not(.app)>#app{display:none}
 
 #app .hd .un{display:inline-flex;align-items:center;gap:6px;color:#b30f19;font-weight:600}#app .hd .un svg{width:19px;flex:none}#to button{background:none;border:0;color:#ffcfb0;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 4px 6px 14px;cursor:pointer;min-height:36px}#app details summary{cursor:pointer;padding:10px 0;color:#b30f19}
 html:has(body.app){scroll-padding-bottom:110px}
+#app summary{display:inline-flex;align-items:center;list-style:none;cursor:pointer;font-weight:600}#app summary::-webkit-details-marker{display:none}#app summary::after{content:"+";font-weight:400}#app details[open]>summary::after{content:"\2212"}
+#app .pvw .in{padding:7px 0}#app .cd>p+.b,#app .cd>p+.s,#app .cd p+.ac{margin-top:14px}#app .cd>h2+p.am{color:var(--ink);margin:0}#app .tabs{scroll-behavior:auto}
