@@ -58,3 +58,6 @@ body.app>#home,body.app>.nav{display:none}body:not(.app)>#app{display:none}
 #app .py{flex:1 1 100%;border:0}#app .py summary{display:inline-flex;width:auto;background:var(--peach);color:var(--ink);border-radius:12px;padding:8px 18px;min-height:46px;border:0}#app .py summary:hover{background:#ffd3b6}#app .py h3{font-size:17px;margin:14px 0 4px;letter-spacing:-.01em}#app .py form{margin-top:10px}#app .kv{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}#app .kv span{color:var(--soft);font-size:15px;min-width:118px}#app .kv strong{overflow-wrap:anywhere}
 #app .qr:not(:empty){margin-top:14px;max-width:240px}#app .qr svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:16px}#app .qr small{display:block;color:var(--soft);margin-top:8px;font-size:15px}
 #app small.al{margin-top:4px;color:#b30f19}
+
+#app .hd .un{display:inline-flex;align-items:center;gap:6px;color:#b30f19;font-weight:600}#app .hd .un svg{width:19px;flex:none}#to button{background:none;border:0;color:#ffcfb0;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 4px 6px 14px;cursor:pointer;min-height:36px}#app details summary{cursor:pointer;padding:10px 0;color:#b30f19}
+html:has(body.app){scroll-padding-bottom:110px}
