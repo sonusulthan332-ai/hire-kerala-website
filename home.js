@@ -70,7 +70,7 @@ const T=[[0,'Electrician','ഇലക്ട്രീഷ്യൻ'],[7,'Plumber','
 const D=[['Thiruvananthapuram','തിരുവനന്തപുരം'],['Kollam','കൊല്ലം'],['Pathanamthitta','പത്തനംതിട്ട'],['Alappuzha','ആലപ്പുഴ'],['Kottayam','കോട്ടയം'],['Idukki','ഇടുക്കി'],['Ernakulam','എറണാകുളം'],['Thrissur','തൃശ്ശൂർ'],['Palakkad','പാലക്കാട്'],['Malappuram','മലപ്പുറം'],['Kozhikode','കോഴിക്കോട്'],['Wayanad','വയനാട്'],['Kannur','കണ്ണൂർ'],['Kasaragod','കാസർഗോഡ്']];
 const s={job:false,t:0,n:4,d:6,ml:false};let sv=null;try{sv=localStorage.getItem('hk-lang')}catch(e){}s.ml=sv==='ml';
 const h=self.claude?.hot;if(h?.data&&typeof h.data==='object')Object.assign(s,h.data);
-$('tr').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}">${face(t[0])}<span></span></button>`).join('');$('dist').innerHTML=D.map((d,i)=>`<option value="${i}"></option>`).join('');
+$('tr').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}">${face(t[0])}<span></span></button>`).join('');$('dm').innerHTML=window.HKArea.PIN;
 const L=all('[data-ml]').map(e=>[e,e.textContent,e.dataset.ml]);
 function draw(){const m=s.ml,j=s.job,k=m?2:1,t=T[s.t],one=s.n===1;document.documentElement.lang=m?'ml':'en';
  L.forEach(([e,a,b])=>e.textContent=m?b:a);$('lang').textContent=m?'English':'മലയാളം';$('lang').lang=m?'en':'ml';
@@ -78,15 +78,16 @@ function draw(){const m=s.ml,j=s.job,k=m?2:1,t=T[s.t],one=s.n===1;document.docum
  $('hl').textContent=j?(m?'നിങ്ങൾക്ക് പറ്റിയ ജോലി കണ്ടെത്താൻ ഞങ്ങൾ കൂടെയുണ്ട്.':'Good jobs near home, with the daily rate shown before you say yes.'):(m?'വീട്ടിലേക്കോ സൈറ്റിലേക്കോ ബിസിനസിലേക്കോ, ഏത് പണിക്കും ആളുണ്ട്.':'Skilled and unskilled workers for your home, site or business, anywhere in Kerala.');
  $('q').textContent=j?(m?'എന്ത് പണി അറിയാം?':'What work do you do?'):(m?'ആരെയാ വേണ്ടത്?':'Who do you need?');
  $('mh').ariaPressed=String(!j);$('mj').ariaPressed=String(j);$('two').className=j?'two one':'two';$('n').textContent=s.n;
- all('#tr button').forEach((b,i)=>{b.ariaPressed=String(i===s.t);b.lastChild.textContent=T[i][k]});[...$('dist').options].forEach((o,i)=>o.textContent=D[i][k-1]);$('dist').value=s.d;
- $('go').textContent=j?(m?`${D[s.d][1]}: ജോലി കണ്ടെത്തൂ`:`Find ${t[1].toLowerCase()} jobs in ${D[s.d][0]}`):(m?`${s.n} ${t[2]}, ഫ്രീയായി കണ്ടെത്തൂ`:`Find ${s.n} ${t[1].toLowerCase()}${one?'':'s'} free`);
+ all('#tr button').forEach((b,i)=>{b.ariaPressed=String(i===s.t);b.lastChild.textContent=T[i][k]});$('dist').placeholder=m?'കാക്കനാട്':'Kakkanad';
+ $('go').textContent=j?(m?`${s.p?.n||D[s.d][1]}: ജോലി കണ്ടെത്തൂ`:`Find ${t[1].toLowerCase()} jobs near ${s.p?.n||D[s.d][0]}`):(m?`${s.n} ${t[2]}, ഫ്രീയായി കണ്ടെത്തൂ`:`Find ${s.n} ${t[1].toLowerCase()}${one?'':'s'} free`);
  $('go').href=j?'#join-work':'#join-hire';}
 const set=o=>{Object.assign(s,o);draw();try{h?.snapshot(()=>s)}catch(e){}};
-$('mh').onclick=()=>set({job:false});$('mj').onclick=()=>set({job:true});$('mi').onclick=()=>set({n:Math.max(1,s.n-1)});$('pl').onclick=()=>set({n:Math.min(99,s.n+1)});$('dist').onchange=e=>set({d:+e.target.value});
+$('mh').onclick=()=>set({job:false});$('mj').onclick=()=>set({job:true});$('mi').onclick=()=>set({n:Math.max(1,s.n-1)});$('pl').onclick=()=>set({n:Math.min(99,s.n+1)});
 $('tr').onclick=e=>{const b=e.target.closest('button');if(b)set({t:+b.dataset.i})};$('lang').onclick=()=>{set({ml:!s.ml});try{localStorage.setItem('hk-lang',s.ml?'ml':'en')}catch(e){}};
 const menu=o=>{$('nav').classList.toggle('o',o);$('mb').setAttribute('aria-expanded',o)};$('mb').onclick=()=>menu(!$('nav').classList.contains('o'));$('menu').onclick=()=>menu(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('o')){menu(false);$('mb').focus()}});
-let pk=null;$('go').addEventListener('click',()=>{pk={t:s.t,n:s.n,d:s.d}});
+let pk=null;$('go').addEventListener('click',()=>{pk={t:s.t,n:s.n,d:s.d,p:s.p,text:$('dist').value.trim()}});
 window.HKHome={person,PEOPLE,logo,T,D,TICK,ml:()=>s.ml,setMl:v=>{set({ml:v});try{localStorage.setItem('hk-lang',v?'ml':'en')}catch(e){}},pick:v=>{if(v===null)pk=null;return pk},user:p=>{const a=document.querySelector('#menu a[href="#login"]');if(p&&a){a.href='#'+p;const l=L.find(x=>x[0]===a);l[1]='My page';l[2]='എന്റെ പേജ്';draw()}}};
+let tm;window.HKArea.bind($('dist'),{pick:p=>set(p?{p,d:p.d}:{p:null}),say:t=>{const o=$('to');o.textContent=t;clearTimeout(tm);tm=setTimeout(()=>o.textContent='',4500)}});
 draw();
 // ---- the video's colour field, bent to run from night to page ----
 const ST=[[0,'fff8f3'],[.3,'fff2e8'],[.48,'ffdcc2'],[.62,'ffb98c'],[.73,'ff9a66'],[.82,'ffb98f'],[.91,'ffe6d5'],[1,'fff8f3']].map(([p,c])=>[p,[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))]);
